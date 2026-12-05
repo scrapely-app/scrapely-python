@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scrapely-python"
-version = "0.1.51"
+version = "0.1.56"
 description = "Scrapely Python SDK - A toolkit for building Actors on the Scrapely platform"
 readme = "README.md"
 license = "MIT AND Apache-2.0"
@@ -28,7 +28,7 @@ dependencies = [
     "httpx>=0.25.0",
     "crawlee>=1.8.0,<2.0.0",
     "websockets>=12.0",
-    "scrapely-client-python>=1.0.2,<2",
+    "scrapely-client-python>=1.0.13,<2",
     "pydantic>=2.0.0",
     "cryptography>=42.0.0",
     "wreq>=0.13,<0.14; python_version>='3.11'",

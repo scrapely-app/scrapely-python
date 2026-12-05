@@ -1617,7 +1617,7 @@ wheels = [
 
 [[package]]
 name = "scrapely-client-python"
-version = "1.0.9"
+version = "1.0.13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "colorama" },
@@ -1626,14 +1626,14 @@ dependencies = [
     { name = "pydantic", extra = ["email"] },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/74/bb/09c409c6c955da4ca0d944584e83fed822d37651c3b5a42d0fed896e20ef/scrapely_client_python-1.0.9.tar.gz", hash = "sha256:d1f4a8351925337cf74f909c3f385e6256925768761be49d54d004803c839790", size = 136549, upload-time = "2026-10-24T14:42:03.723Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/d1/b6681ccc5f5b1e955cd841efe84b2d70af939e2468a247b429d80ef74fb5/scrapely_client_python-1.0.13.tar.gz", hash = "sha256:0a7dfd1cd65b055df1ee9041a5734e6f5793409369b5821329b2984a6bdbafb3", size = 144499, upload-time = "2026-11-18T13:58:15.777Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bb/f1/bff0755065e89e36e93b300c074ab6f5ab13d10dc44f4fcc1cc1ff87edce/scrapely_client_python-1.0.9-py3-none-any.whl", hash = "sha256:7b500691ab17eb97939ff2b62d462206b920b57dc04a9789c8e9f3099416e666", size = 165501, upload-time = "2026-10-24T14:42:02.661Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/b3/53a85ceb0ee61e139fe07a87583287e2b8b4bdfc1ef3325aa3cf676130e5/scrapely_client_python-1.0.13-py3-none-any.whl", hash = "sha256:52d48e58459e923d262a3bddc95f1e718a4ff8139f7d10044c557ad52b662843", size = 171906, upload-time = "2026-11-18T13:58:14.485Z" },
 ]
 
 [[package]]
 name = "scrapely-python"
-version = "0.1.51"
+version = "0.1.56"
 source = { editable = "." }
 dependencies = [
     { name = "crawlee" },
@@ -1669,7 +1669,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.0.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=1.0.0" },
-    { name = "scrapely-client-python", specifier = ">=1.0.2,<2" },
+    { name = "scrapely-client-python", specifier = ">=1.0.13,<2" },
     { name = "websockets", specifier = ">=12.0" },
     { name = "wreq", marker = "python_full_version >= '3.11'", specifier = ">=0.13,<0.14" },
 ]

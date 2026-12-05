@@ -525,10 +525,14 @@ class ApiStorageClient:
         client_key: str,
         forefront: bool = False,
     ) -> ProcessedRequest:
+        # Safe to re-send after a lost answer: the API stores a request once per
+        # id (derived from its uniqueKey, the same on every attempt) and answers a
+        # repeat with wasAlreadyPresent, atomically (routes/req-queues.ts ADD_REQUEST_LUA).
         data = await self.api_client.post_json(
             f'/v2/request-queues/{queue_id}/requests',
             request.to_dict(),
             params=build_rq_params(client_key, forefront=forefront),
+            idempotent=True,
         )
         return ProcessedRequest(
             id=str(data.get('requestId') or ''),
@@ -551,10 +555,12 @@ class ApiStorageClient:
         for i in range(0, len(requests), RQ_BATCH_SIZE):
             chunk = list(requests[i:i + RQ_BATCH_SIZE])
             try:
+                # Re-sendable like a single add: each request is stored once per id.
                 data = await self.api_client.post_json(
                     f'/v2/request-queues/{queue_id}/requests/batch',
                     [req.to_dict() for req in chunk],
                     params=build_rq_params(client_key, forefront=forefront),
+                    idempotent=True,
                 )
             except Exception:
                 logger.exception(

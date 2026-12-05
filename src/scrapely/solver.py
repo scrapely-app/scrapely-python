@@ -51,6 +51,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import json
+import logging
 import os
 import random
 import re
@@ -99,6 +100,8 @@ _COMPAT_SUFFIXES = ("/compat/v1",)
 _SOLVE_ID_HEADER = "x-scrapely-solve-id"
 _STATUS_TTL_SECS = 15.0
 _MAX_BODY = 4 * 1024 * 1024
+
+logger = logging.getLogger(__name__)
 
 
 # ─── environment ─────────────────────────────────────────────────────────────
@@ -619,11 +622,29 @@ _STREAM_LIBS = ("requests", "curl_cffi")
 
 
 def _session_lib(session: Any) -> str:
+    # Over the MRO, so subclasses (cloudscraper's requests.Session) stream too.
+    for cls in type(session).__mro__:
+        lib = cls.__module__.split(".")[0]
+        if lib == "httpx" or lib in _STREAM_LIBS:
+            return lib
     return type(session).__module__.split(".")[0]
 
 
 def _capped_text(buf: bytearray, encoding: str | None) -> str:
     return bytes(buf[: _MAX_BODY + 1]).decode(encoding or "utf-8", errors="replace")
+
+
+def _capped_status_body(r: Any) -> tuple[int, str]:
+    """_status_body of a response the session read whole, cut to _MAX_BODY + 1 characters."""
+    status, text = _status_body(r)
+    if len(text) > _MAX_BODY:
+        logger.warning(
+            "solver step answer is over %d bytes and was cut; this session type is read whole, "
+            "pass fetch= / afetch= to stream it",
+            _MAX_BODY,
+        )
+        text = text[: _MAX_BODY + 1]
+    return status, text
 
 
 def _send_sync(session: Any, req: dict, timeout: float) -> tuple[int, str]:
@@ -653,7 +674,18 @@ def _send_sync(session: Any, req: dict, timeout: float) -> tuple[int, str]:
         finally:
             r.close()
     r = session.request(req["method"], req["url"], **kwargs)
-    return _status_body(r)
+    iter_content = getattr(r, "iter_content", None)
+    raw = getattr(r, "raw", None)
+    if callable(iter_content):
+        buf = bytearray()
+        for chunk in iter_content(65536):
+            buf += chunk
+            if len(buf) > _MAX_BODY:
+                break
+        return int(r.status_code), _capped_text(buf, getattr(r, "encoding", None))
+    if callable(getattr(raw, "read", None)):
+        return int(r.status_code), _capped_text(bytearray(raw.read(_MAX_BODY + 1)), getattr(r, "encoding", None))
+    return _capped_status_body(r)
 
 
 async def _send_async(session: Any, req: dict, timeout: float) -> tuple[int, str]:
@@ -682,7 +714,18 @@ async def _send_async(session: Any, req: dict, timeout: float) -> tuple[int, str
         finally:
             await r.aclose()
     r = await session.request(req["method"], req["url"], **kwargs)
-    return _status_body(r)
+    if lib == "aiohttp":
+        try:
+            buf = bytearray()
+            while len(buf) <= _MAX_BODY:
+                chunk = await r.content.read(_MAX_BODY + 1 - len(buf))
+                if not chunk:
+                    break
+                buf += chunk
+            return int(r.status), _capped_text(buf, r.charset)
+        finally:
+            r.release()
+    return _capped_status_body(r)
 
 
 class Solver:

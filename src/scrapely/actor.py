@@ -50,6 +50,7 @@ from .types import (
     WebhookOptions,
 )
 from .webhook import Webhook
+from uuid import uuid4
 
 if TYPE_CHECKING:
     from crawlee.events import EventManager
@@ -262,6 +263,18 @@ def _system_exit_code(exc: Any) -> int:
     return code if isinstance(code, int) else 1
 
 
+
+#: Longest crash reason stored as the run's final status message.
+CRASH_STATUS_MESSAGE_CHARS = 300
+
+
+def crash_status_message(exc_type: Any, exc_val: Any) -> str:
+    """The final status message of a run whose Actor raised: "Actor failed: <type>: <message>", shortened."""
+    name = getattr(exc_type, '__name__', None) or 'Error'
+    text = ' '.join(str(exc_val or '').split())
+    msg = f'Actor failed: {name}: {text}' if text else f'Actor failed: {name}'
+    return msg if len(msg) <= CRASH_STATUS_MESSAGE_CHARS else msg[: CRASH_STATUS_MESSAGE_CHARS - 1] + '…'
+
 class _ActorMeta(type):
     """Metaclass enabling async with Actor: by delegating to classmethods."""
 
@@ -282,6 +295,11 @@ class _ActorMeta(type):
         elif exc_type is not None:
             cls._exit_code = 1
             logger.error(f'Actor failed: {exc_val}')
+            # The crash is the run's final message, not its last progress line (prod 2026-11-18: square-online-stores-scraper
+            # FAILED on a DatasetItemTooLargeError and showed "Searching 'usb camera': page 4, 18 stores saved..."). Best
+            # effort: a failed update never blocks the exit.
+            if cls._failure is None:
+                await cls._persist_terminal_status_message(crash_status_message(exc_type, exc_val))
         await cls._shutdown()
 
 
@@ -396,6 +414,12 @@ class Actor(metaclass=_ActorMeta):
         elif exc_type is not None:
             cls._exit_code = 1
             logger.error(f'Actor failed: {exc_val}')
+            # The crash is the run's final message, not its last progress line (prod 2026-11-18: square-online-stores-scraper
+            # FAILED on a DatasetItemTooLargeError and showed "Searching 'usb camera': page 4, 18 stores saved..."). Best
+            # effort: a failed update never blocks the exit.
+            # A status_message the Actor gave for its exit (Actor(status_message=...)) is its own final word: kept.
+            if cls._failure is None and not self._instance_status_message:
+                await cls._persist_terminal_status_message(crash_status_message(exc_type, exc_val))
         elif cls._failure is not None:
             cls._exit_code = cls._failure[0]  # fail(exit=False) earlier: the run stays failed
         else:
@@ -417,6 +441,9 @@ class Actor(metaclass=_ActorMeta):
         if cls._initialized:
             return
         cls._failure = None  # a new lifecycle starts unfailed
+        from .storage.api_client import reset_shutdown
+
+        reset_shutdown()  # a stop signal of an earlier lifecycle does not cut this one's pushes
 
         if options is None or options.configure_logging:
             _lazy('_configure_logging')()
@@ -534,6 +561,15 @@ class Actor(metaclass=_ActorMeta):
                 cls._signal_shutdown_started = True
 
                 def _run_shutdown() -> None:
+                    # First: a charged push still retrying gives up, so its charge
+                    # is voided before the hard exit (storage.api_client).
+                    try:
+                        from .storage.api_client import signal_shutdown
+
+                        signal_shutdown()
+                    except Exception:
+                        pass
+
                     async def _bounded() -> None:
                         # Independent hard-exit timer: fires even if teardown hangs on a
                         # stuck close() — the deadline cannot be swallowed by exceptions.
@@ -583,6 +619,16 @@ class Actor(metaclass=_ActorMeta):
         # the next Actor.init() retry.
         cleanup_error: Optional[BaseException] = None
         try:
+            # HTTP_STATS (run totals of every scrapely.http client) is written once, here,
+            # while storage is still open.
+            try:
+                http_client = sys.modules.get(__package__ + '.http._client')  # only if scrapely.http was used
+                if http_client is not None:
+                    await asyncio.wait_for(http_client.flush_http_stats(), timeout=10)
+            except BaseException as e:  # noqa: BLE001 - best effort, never block teardown
+                if isinstance(e, asyncio.CancelledError):
+                    cleanup_error = cleanup_error or e
+                logger.debug('HTTP_STATS flush at shutdown failed: %s', e)
             if cls._event_manager is not None:
                 try:
                     await cls._event_manager.__aexit__(None, None, None)
@@ -1703,7 +1749,9 @@ class Actor(metaclass=_ActorMeta):
         )
 
         data = _payload_dict(
-            await client.post_json(f'/v2/actors/{actor_id}/runs', data=run_input, params=params or None)
+            # Keyed: a resend after a lost answer (a timeout while the API waits out a database switch)
+            # returns the same run instead of starting a second one.
+            await client.post_json(f'/v2/actors/{actor_id}/runs', data=run_input, params=params or None, idempotency_key=uuid4().hex)
         )
 
         return ActorRun(
@@ -1866,7 +1914,7 @@ class Actor(metaclass=_ActorMeta):
         )
 
         data = _payload_dict(
-            await client.post_json(f'/v2/actor-tasks/{task_id}/runs', data=task_input, params=params or None)
+            await client.post_json(f'/v2/actor-tasks/{task_id}/runs', data=task_input, params=params or None, idempotency_key=uuid4().hex)
         )
         run_id = data.get('id', '')
         if not run_id:

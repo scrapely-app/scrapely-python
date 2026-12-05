@@ -2309,7 +2309,7 @@ async def _push_data_and_charge_one(
                     )
                 if accepted_for_items > 0:
                     try:
-                        await _gated_push(push_fn, limited_items[:accepted_for_items])
+                        await _gated_push(push_fn, limited_items[:accepted_for_items], charged=True)
                     except Exception as push_err:
                         # A result is billed only if it was saved: void this
                         # operation's platform charges and unwind local
@@ -2582,7 +2582,7 @@ async def _push_data_with_charges_one(
             if is_default_dataset:
                 charging_manager._note_refused_default_dataset_items(len(rows_in) - len(kept))
         try:
-            await _gated_push(push_fn, kept)
+            await _gated_push(push_fn, kept, charged=True)
         except Exception as push_err:
             logger.error('Dataset push failed after charges accepted (rows=%s): %s; voiding the charges', rows, push_err)
             # Voided also when the outcome is unknown: never charge for rows that may not be stored.
@@ -2622,12 +2622,21 @@ def _push_is_paid_per_item(
     return any((charging_manager._calculate_event_price(name) or Decimal('0')) > 0 for name in names)
 
 
-async def _gated_push(push_fn: Any, items: List[Dict[str, Any]]) -> Any:
-    """Run a push already decided by push_data_and_charge (storage skips its own check)."""
+async def _gated_push(push_fn: Any, items: List[Dict[str, Any]], charged: bool = False) -> Any:
+    """Run a push already decided by push_data_and_charge (storage skips its own check).
+
+    ``charged``: its rows were charged first. On Actor shutdown such a push stops
+    retrying (storage.api_client.SHUTDOWN_PUSH_GRACE_SECS), so it fails and its
+    charge is voided instead of standing for rows that were never stored.
+    """
+    from .storage.api_client import _shutdown_interruptible
+
     token = _charge_gated_push.set(True)
+    shutdown_token = _shutdown_interruptible.set(charged)
     try:
         return await push_fn(items)
     finally:
+        _shutdown_interruptible.reset(shutdown_token)
         _charge_gated_push.reset(token)
 
 

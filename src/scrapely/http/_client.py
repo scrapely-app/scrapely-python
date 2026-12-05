@@ -265,6 +265,7 @@ class _Base:
         self._caller_cookies = CookieStore(self)
         self.cookies: Any = self._caller_cookies
         self._closed = False
+        _note_client_opened()
         self._live: List[Identity] = []
         self._clock = _clock or time.monotonic
         if _transport is not None:
@@ -749,7 +750,9 @@ class AsyncClient(_Base):
         for ident in list(self._live):
             await self._retire(ident, force=True)
         self._idle.clear()
-        await _write_http_stats_async(self._summary_and_stats())
+        data = self._summary_and_stats()
+        if _note_client_closed():
+            await _write_http_stats_async(data)
 
     close = aclose
 
@@ -1123,7 +1126,9 @@ class Client(_Base):
         for ident in list(self._live):
             self._retire(ident, force=True)
         self._idle.clear()
-        _write_http_stats_sync(self._summary_and_stats())
+        data = self._summary_and_stats()
+        if _note_client_closed():
+            _write_http_stats_sync(data)
 
     def __enter__(self) -> 'Client':
         return self
@@ -1232,11 +1237,52 @@ def _actor() -> Any:
     return Actor if getattr(Actor, '_initialized', False) else None
 
 
+# HTTP_STATS holds the run totals (RUN_STATS merges every client), so it is written
+# once per run, not once per client: a client close writes only when it is the last
+# open client and the previous write is older than the throttle; otherwise the totals
+# stay pending and Actor shutdown (flush_http_stats) writes them.
+HTTP_STATS_MIN_INTERVAL_SECS = 30.0
+_stats_lock = threading.Lock()
+_open_clients = 0
+_stats_pending = False
+_stats_last_write: Optional[float] = None
+
+
+def _note_client_opened() -> None:
+    global _open_clients
+    with _stats_lock:
+        _open_clients += 1
+
+
+def _note_client_closed() -> bool:
+    """Record a close; True when this close should write HTTP_STATS now."""
+    global _open_clients, _stats_pending
+    with _stats_lock:
+        _open_clients = max(0, _open_clients - 1)
+        _stats_pending = True
+        if _open_clients > 0:
+            return False
+        last = _stats_last_write
+        return last is None or time.monotonic() - last >= HTTP_STATS_MIN_INTERVAL_SECS
+
+
+async def flush_http_stats() -> None:
+    """Write HTTP_STATS now if totals changed since the last write (called at Actor shutdown)."""
+    with _stats_lock:
+        pending = _stats_pending
+    if pending:
+        await _write_http_stats_async(RUN_STATS.as_dict())
+
+
 async def _write_http_stats_async(data: Dict[str, Any]) -> None:
     """Best effort: the run's aggregate stats into the default key-value store."""
+    global _stats_pending, _stats_last_write
     actor = _actor()
     if actor is None or not data.get('requests'):
         return
+    with _stats_lock:
+        _stats_pending = False
+        _stats_last_write = time.monotonic()
     try:
         await actor.set_value(HTTP_STATS_KEY, data)
     except Exception as exc:  # noqa: BLE001 - never break the run

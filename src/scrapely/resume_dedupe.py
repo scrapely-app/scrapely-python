@@ -13,6 +13,12 @@ and it was paid for when it was first saved. It still counts as accepted, in
 the push result and in ``get_charged_event_count``, so Actors that compare
 what they pushed with what was charged do not read it as a refused charge.
 
+When the Actor names no key and its saved rows carry no ``id``, the SDK uses
+the fields of the saved rows whose name ends in ``Id`` or ``_id`` (``reviewId``,
+``place_id``) and that hold a different value in every saved row, together as
+one key. Rows of a Google Maps review search carry ``reviewId``, not ``id``: a
+resurrected run of it collected and charged again 3,720 reviews it had saved.
+
 The key must identify a row. When the saved rows repeat a key, or this run
 pushes one key twice, it does not, and the run goes on as before: every row is
 stored and charged. Nothing is skipped in a first run, in a run that saved
@@ -31,6 +37,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple, Union
 
 logger = logging.getLogger('scrapely.charging')
@@ -43,6 +50,11 @@ MAX_SAVED_ROWS = 200_000
 _PAGE = 5_000
 
 _OFF_VALUES = {'0', 'off', 'false', 'no'}
+
+# Saved rows read in full to find a key when the Actor named none and the rows
+# carry no ``id``.
+AUTO_KEY_SAMPLE = 1_000
+_ID_FIELD = re.compile(r'(?:[a-z0-9](?:Id|ID)|_id)$')
 
 KeyValue = Tuple[Any, ...]
 
@@ -84,11 +96,30 @@ def row_key(row: Any, fields: Tuple[str, ...]) -> Optional[KeyValue]:
     return tuple(parts)
 
 
+def detect_result_key(rows: Sequence[Any]) -> Optional[Tuple[str, ...]]:
+    """The id fields (``...Id`` / ``..._id``) with a usable, different value in every row, or None."""
+    rows = [r for r in rows if isinstance(r, dict)]
+    if len(rows) < 2:
+        return None
+    names = sorted({n for r in rows for n in r if isinstance(n, str) and _ID_FIELD.search(n)})
+    chosen = []
+    for name in names:
+        values = [_scalar(r.get(name)) for r in rows]
+        if any(v is None for v in values):
+            continue
+        if len({str(v) for v in values}) != len(values):
+            continue
+        chosen.append(name)
+    return tuple(chosen) or None
+
+
 class ResumeDedupe:
     """Per-process state: which saved rows a resumed run may skip."""
 
     def __init__(self) -> None:
         self._fields: Optional[Tuple[str, ...]] = DEFAULT_RESULT_KEY
+        # True once the Actor named its key (set_result_key): no key is guessed then.
+        self._explicit = False
         self._state = 'unknown'  # unknown | on | off
         self._saved: Set[KeyValue] = set()
         self._seen: Set[KeyValue] = set()
@@ -106,6 +137,7 @@ class ResumeDedupe:
     # Actor API
     def set_result_key(self, key: Union[str, Sequence[str], None]) -> None:
         fields = _normalize_key(key)
+        self._explicit = True
         if fields != self._fields:
             self._fields = fields
             # Keys read for the old fields are not valid for the new ones.
@@ -195,28 +227,29 @@ class ResumeDedupe:
                     MAX_SAVED_ROWS,
                 )
                 return
-            saved: Set[KeyValue] = set()
-            keyed = 0
-            offset = 0
-            fields_param = ','.join(self._fields)
-            while offset < item_count:
+            keys = await self._read_keys(client, dataset_id, item_count, self._fields)
+            if keys is None:
+                return
+            saved, keyed = keys
+            if keyed == 0 and not self._explicit:
+                # No saved row has an ``id``: use the saved rows' own id fields.
                 page = await client.get_json(
-                    f'/v2/datasets/{dataset_id}/items',
-                    params={'fields': fields_param, 'offset': offset, 'limit': _PAGE},
+                    f'/v2/datasets/{dataset_id}/items', params={'offset': 0, 'limit': AUTO_KEY_SAMPLE}
                 )
-                rows = page if isinstance(page, list) else (page or {}).get('items') or []
-                if not rows:
-                    break
-                for row in rows:
-                    key = row_key(row, self._fields)
-                    if key is None:
-                        continue
-                    keyed += 1
-                    if key in saved:
-                        logger.debug('Saved rows repeat their result key; resumed-run dedupe is off')
-                        return
-                    saved.add(key)
-                offset += len(rows)
+                sample = page if isinstance(page, list) else (page or {}).get('items') or []
+                fields = detect_result_key(sample)
+                if fields is None:
+                    return
+                keys = await self._read_keys(client, dataset_id, item_count, fields)
+                # A found key must be in every saved row.
+                if keys is None or keys[1] != item_count:
+                    return
+                saved, keyed = keys
+                self._fields = fields
+                logger.info(
+                    'This run was resumed: its saved results are told apart by %s',
+                    ' + '.join(repr(f) for f in fields),
+                )
             if keyed < 2:
                 return
         except Exception as err:  # never fail a push over this
@@ -225,6 +258,35 @@ class ResumeDedupe:
         self._saved = saved
         self._seen = set()
         self._state = 'on'
+
+    @staticmethod
+    async def _read_keys(
+        client: Any, dataset_id: str, item_count: int, fields: Tuple[str, ...]
+    ) -> Optional[Tuple[Set[KeyValue], int]]:
+        """Keys of the saved rows and how many rows had one; None when a key repeats."""
+        saved: Set[KeyValue] = set()
+        keyed = 0
+        offset = 0
+        fields_param = ','.join(fields)
+        while offset < item_count:
+            page = await client.get_json(
+                f'/v2/datasets/{dataset_id}/items',
+                params={'fields': fields_param, 'offset': offset, 'limit': _PAGE},
+            )
+            rows = page if isinstance(page, list) else (page or {}).get('items') or []
+            if not rows:
+                break
+            for row in rows:
+                key = row_key(row, fields)
+                if key is None:
+                    continue
+                keyed += 1
+                if key in saved:
+                    logger.debug('Saved rows repeat their result key; resumed-run dedupe is off')
+                    return None
+                saved.add(key)
+            offset += len(rows)
+        return saved, keyed
 
     async def ensure(self, manager: Any) -> bool:
         """True when this push needs the resumed-run path (saved rows to skip, or a declared limit)."""
