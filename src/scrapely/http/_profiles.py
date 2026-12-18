@@ -11,6 +11,7 @@ shipping a mismatch.
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from dataclasses import dataclass, field
@@ -43,6 +44,10 @@ class BrowserProfile:
     # (a newer browser version on the same TLS/HTTP2 profile: User-Agent,
     # client hints, Accept). They are sent explicitly on every request.
     header_overrides: Tuple[str, ...] = field(default=(), compare=False, hash=False)
+    # False: an older version kept for callers that ask for it with a version
+    # range (``min_version`` / ``max_version``, e.g. a solver pair pinned to
+    # 154); requests without a version range never draw it.
+    default: bool = field(default=True, compare=False, hash=False)
 
     @property
     def label(self) -> str:
@@ -88,6 +93,7 @@ def _parse_table(raw: Dict[str, Any]) -> ProfileTable:
                 headers={k.lower(): v for k, v in (row.get('headers') or {}).items()},
                 note=row.get('note') or '',
                 header_overrides=tuple(h.lower() for h in (row.get('header_overrides') or ())),
+                default=bool(row.get('default', True)),
             )
         )
     return ProfileTable(
@@ -112,6 +118,18 @@ def load_table() -> ProfileTable:
 # ─── option matching ────────────────────────────────────────────────────────
 
 
+# Run-time cap on the Chrome versions a request without its own ``max_version``
+# may use, e.g. ``SCRAPELY_HTTP_CHROME_MAX=156`` brings back the 0.1.56 default
+# pool (153-156 with their weights) without a rebuild: set it as an environment
+# variable of the Actor version; the next run reads it.
+CHROME_MAX_ENV = 'SCRAPELY_HTTP_CHROME_MAX'
+
+
+def chrome_max_from_env() -> Optional[int]:
+    raw = os.environ.get(CHROME_MAX_ENV, '').strip()
+    return int(raw) if raw.isdigit() else None
+
+
 @dataclass
 class BrowserSpec:
     name: str
@@ -120,6 +138,11 @@ class BrowserSpec:
 
     def matches(self, profile: BrowserProfile) -> bool:
         if profile.family != self.name:
+            return False
+        cap = chrome_max_from_env() if profile.family == 'chrome' and self.max_version is None else None
+        if cap is not None and profile.version > cap:
+            return False
+        if not profile.default and self.min_version is None and self.max_version is None and cap is None:
             return False
         if self.min_version is not None and profile.version < self.min_version:
             return False

@@ -2,13 +2,14 @@
   "schema": 1,
   "backend": "wreq",
   "backend_version": "0.13.0",
-  "generated": "2026-10-28",
+  "generated": "2026-12-16",
   "reference_versions": {
-    "chrome": 156,
+    "chrome": 159,
     "edge": 156,
-    "firefox": 159,
+    "firefox": 162,
     "safari": 26
   },
+  "reference_note": "2026-12-16: chrome = fraction-weighted Windows stable (159 serves ~99.5%, 160.0.8195.44 is a 0.5% early rollout), firefox = release 162.0.1 (ESR 153.9). No wreq release has a Firefox profile newer than 152, whose TLS equals real Firefox ESR 153.9 but not 162, so the Firefox rows stay 152/153. edge/safari unchanged, not re-measured.",
   "curl_cffi_targets": {
     "chrome": "chrome",
     "edge": "edge",
@@ -221,6 +222,405 @@
   },
   "profiles": [
     {
+      "id": "chrome160-win",
+      "family": "chrome",
+      "version": 160,
+      "version_label": "160",
+      "os": "windows",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Windows",
+      "verified": true,
+      "weight": 0.0455,
+      "note": "Chrome 160 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 160's own. Not in the default pool: on a staging A/B (2026-12-16, same exits) an Akamai site passed it far less often than 156-159.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"160\", \"Google Chrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ],
+      "default": false
+    },
+    {
+      "id": "chrome160-mac",
+      "family": "chrome",
+      "version": 160,
+      "version_label": "160",
+      "os": "macos",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "MacOS",
+      "verified": true,
+      "weight": 0.0189,
+      "note": "Chrome 160 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 160's own. Not in the default pool: on a staging A/B (2026-12-16, same exits) an Akamai site passed it far less often than 156-159.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"160\", \"Google Chrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ],
+      "default": false
+    },
+    {
+      "id": "chrome160-linux",
+      "family": "chrome",
+      "version": 160,
+      "version_label": "160",
+      "os": "linux",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Linux",
+      "verified": true,
+      "weight": 0.0056,
+      "note": "Chrome 160 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 160's own. Not in the default pool: on a staging A/B (2026-12-16, same exits) an Akamai site passed it far less often than 156-159.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"160\", \"Google Chrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ],
+      "default": false
+    },
+    {
+      "id": "chrome159-win",
+      "family": "chrome",
+      "version": 159,
+      "version_label": "159",
+      "os": "windows",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Windows",
+      "verified": true,
+      "weight": 0.5395,
+      "note": "Chrome 159 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16. UA, client hints and Accept are 159's own.",
+      "headers": {
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome159-mac",
+      "family": "chrome",
+      "version": 159,
+      "version_label": "159",
+      "os": "macos",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "MacOS",
+      "verified": true,
+      "weight": 0.2241,
+      "note": "Chrome 159 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16. UA, client hints and Accept are 159's own.",
+      "headers": {
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome159-linux",
+      "family": "chrome",
+      "version": 159,
+      "version_label": "159",
+      "os": "linux",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Linux",
+      "verified": true,
+      "weight": 0.0664,
+      "note": "Chrome 159 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16. UA, client hints and Accept are 159's own.",
+      "headers": {
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome158-win",
+      "family": "chrome",
+      "version": 158,
+      "version_label": "158",
+      "os": "windows",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Windows",
+      "verified": true,
+      "weight": 0.0715,
+      "note": "Chrome 158 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 158's own.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome158-mac",
+      "family": "chrome",
+      "version": 158,
+      "version_label": "158",
+      "os": "macos",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "MacOS",
+      "verified": true,
+      "weight": 0.0297,
+      "note": "Chrome 158 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 158's own.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome158-linux",
+      "family": "chrome",
+      "version": 158,
+      "version_label": "158",
+      "os": "linux",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Linux",
+      "verified": true,
+      "weight": 0.0088,
+      "note": "Chrome 158 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 158's own.",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome157-win",
+      "family": "chrome",
+      "version": 157,
+      "version_label": "157",
+      "os": "windows",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Windows",
+      "verified": true,
+      "weight": 0.039,
+      "note": "Chrome 157 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 157's own.",
+      "headers": {
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome157-mac",
+      "family": "chrome",
+      "version": 157,
+      "version_label": "157",
+      "os": "macos",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "MacOS",
+      "verified": true,
+      "weight": 0.0162,
+      "note": "Chrome 157 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 157's own.",
+      "headers": {
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome157-linux",
+      "family": "chrome",
+      "version": 157,
+      "version_label": "157",
+      "os": "linux",
+      "device": "desktop",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Linux",
+      "verified": true,
+      "weight": 0.0048,
+      "note": "Chrome 157 on the Chrome154 TLS/HTTP2 profile. Real Google Chrome 159.0.8154.107 stable and 161.0.8219.4 beta (Linux, headless) sent the same full JA4 (ja4_r), peetprint, HTTP/2 settings, header order and Accept as wreq Chrome154 on tls.peet.ws and tls.browserleaks.com on 2026-12-16 (this major itself was not captured; it lies between the two measured ones). UA, client hints and Accept are 157's own.",
+      "headers": {
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
       "id": "chrome156-win",
       "family": "chrome",
       "version": 156,
@@ -251,7 +651,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome156-mac",
@@ -284,7 +685,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome156-linux",
@@ -317,7 +719,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome155-win",
@@ -350,7 +753,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome155-mac",
@@ -383,7 +787,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome155-linux",
@@ -416,7 +821,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome154-win",
@@ -444,7 +850,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "chrome154-mac",
@@ -472,7 +879,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "chrome154-linux",
@@ -500,7 +908,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "chrome153-win",
@@ -528,7 +937,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "chrome153-mac",
@@ -556,7 +966,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "chrome153-linux",
@@ -584,7 +995,141 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
+    },
+    {
+      "id": "chrome160-android",
+      "family": "chrome",
+      "version": 160,
+      "version_label": "160",
+      "os": "android",
+      "device": "mobile",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Android",
+      "verified": false,
+      "weight": 0.035,
+      "note": "Chrome 160 Android on the Chrome154 TLS profile (equal to desktop); no real Android Chrome capture to compare against",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"160\", \"Google Chrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?1",
+        "sec-ch-ua-platform": "\"Android\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ],
+      "default": false
+    },
+    {
+      "id": "chrome159-android",
+      "family": "chrome",
+      "version": 159,
+      "version_label": "159",
+      "os": "android",
+      "device": "mobile",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Android",
+      "verified": false,
+      "weight": 0.415,
+      "note": "Chrome 159 Android on the Chrome154 TLS profile (equal to desktop); no real Android Chrome capture to compare against",
+      "headers": {
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?1",
+        "sec-ch-ua-platform": "\"Android\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome158-android",
+      "family": "chrome",
+      "version": 158,
+      "version_label": "158",
+      "os": "android",
+      "device": "mobile",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Android",
+      "verified": false,
+      "weight": 0.055,
+      "note": "Chrome 158 Android on the Chrome154 TLS profile (equal to desktop); no real Android Chrome capture to compare against",
+      "headers": {
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?1",
+        "sec-ch-ua-platform": "\"Android\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
+    },
+    {
+      "id": "chrome157-android",
+      "family": "chrome",
+      "version": 157,
+      "version_label": "157",
+      "os": "android",
+      "device": "mobile",
+      "wreq_profile": "Chrome154",
+      "wreq_platform": "Android",
+      "verified": false,
+      "weight": 0.03,
+      "note": "Chrome 157 Android on the Chrome154 TLS profile (equal to desktop); no real Android Chrome capture to compare against",
+      "headers": {
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?1",
+        "sec-ch-ua-platform": "\"Android\"",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "header_overrides": [
+        "user-agent",
+        "sec-ch-ua",
+        "accept"
+      ]
     },
     {
       "id": "chrome156-android",
@@ -617,7 +1162,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome155-android",
@@ -650,7 +1196,8 @@
         "user-agent",
         "sec-ch-ua",
         "accept"
-      ]
+      ],
+      "default": false
     },
     {
       "id": "chrome154-android",
@@ -678,7 +1225,8 @@
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "priority": "u=0, i"
-      }
+      },
+      "default": false
     },
     {
       "id": "edge148-win",

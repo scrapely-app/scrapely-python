@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.57] - 2026-12-16
+
+- **`scrapely.http` sends current Chrome versions.** The default desktop pool is Chrome 159, 158 and 157 (weighted 83 / 11 / 6; 159 serves about 99.5% of Windows stable today), was 156 to 153. Chrome 160 rows exist but stay out of the default pool: 160 is a 0.5% early rollout, and on a staging comparison with the same exits an Akamai-protected site passed Chrome 160 far less often than 156 to 159 (21 of 70 paired requests differed, 18 of them in favour of 156). Real Chrome 159 stable and 161 beta send the same TLS ClientHello (full JA4), HTTP/2 settings, navigation header order and Accept as wreq's Chrome154 profile, so the new rows run on that profile with each version's own User-Agent and `sec-ch-ua` (Chromium's GREASE brand order for that major). Android rows gain 157 to 160 the same way (160 outside the default pool). Firefox, Edge and Safari are unchanged: no wreq release has a Firefox profile newer than 152, whose TLS equals real Firefox ESR 153.9 but not Firefox 162.
+- **Chrome 153 to 156 (and 160) stay available on request.** They keep their weights and are drawn only by a request that sets its own version range (for example `min_version=max_version=154` to match a solver identity). Requests without a version range no longer draw them.
+- **`SCRAPELY_HTTP_CHROME_MAX`** caps the Chrome versions of every request that sets no `max_version` of its own, read at run time. `SCRAPELY_HTTP_CHROME_MAX=156` brings back the 0.1.56 default pool without a rebuild (as an environment variable of the Actor version).
+- `wreq` is held below 0.13.1. That release turns on system proxy settings and system DNS by default and rejects unknown options; it adds no browser profile. It will be allowed after its own check.
+
 ## [0.1.56] - 2026-12-05
 
 - **A charged dataset push cut off by a stop signal no longer leaves its charge standing.** When the platform ends a run (a forced worker update after its drain limit), the container gets `SIGTERM` and the SDK exits within a few seconds. A push whose rows had been charged but that was still waiting out a `429` retry (`Retry-After` up to 60 s) never landed, and its charge was billed for rows that were not stored. On a stop signal such a push now stops retrying (an attempt in flight gets 2 seconds), fails, and its charge is voided as for any failed push. The platform settles a run it ends this way only after the container stopped, so the void is accepted. Pushes that were not charged keep their retries.
