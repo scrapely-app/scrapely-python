@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import logging
+import os
 import random
 import threading
 import time
@@ -1227,6 +1228,13 @@ def _register_run_summary() -> None:
 
 
 HTTP_STATS_KEY = 'HTTP_STATS'
+# HTTP_STATS is a key-value write, billed to the run like any other, and nothing on the platform reads it:
+# it is written only when SCRAPELY_HTTP_STATS is on (1/true/yes/on), for debugging. The summary log line stays.
+HTTP_STATS_ENV = 'SCRAPELY_HTTP_STATS'
+
+
+def http_stats_enabled() -> bool:
+    return (os.environ.get(HTTP_STATS_ENV) or '').strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def _actor() -> Any:
@@ -1278,7 +1286,7 @@ async def _write_http_stats_async(data: Dict[str, Any]) -> None:
     """Best effort: the run's aggregate stats into the default key-value store."""
     global _stats_pending, _stats_last_write
     actor = _actor()
-    if actor is None or not data.get('requests'):
+    if actor is None or not data.get('requests') or not http_stats_enabled():
         return
     with _stats_lock:
         _stats_pending = False
@@ -1291,7 +1299,7 @@ async def _write_http_stats_async(data: Dict[str, Any]) -> None:
 
 def _write_http_stats_sync(data: Dict[str, Any]) -> None:
     actor = _actor()
-    if actor is None or not data.get('requests'):
+    if actor is None or not data.get('requests') or not http_stats_enabled():
         return
     loop = getattr(actor, '_main_loop', None)
     try:

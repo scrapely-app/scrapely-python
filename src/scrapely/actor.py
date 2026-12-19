@@ -619,6 +619,19 @@ class Actor(metaclass=_ActorMeta):
         # the next Actor.init() retry.
         cleanup_error: Optional[BaseException] = None
         try:
+            # scrapely.unblock (only if the Actor used it): the run outcome and UNBLOCK_STATS first (a loss
+            # was already reported when it happened; this is the final count), then its browser sessions close.
+            try:
+                unblock_record = sys.modules.get(__package__ + '.unblock._record')
+                if unblock_record is not None:
+                    await asyncio.wait_for(unblock_record.flush_at_shutdown(), timeout=8)
+                unblock_client = sys.modules.get(__package__ + '.unblock._client')
+                if unblock_client is not None:
+                    await asyncio.wait_for(unblock_client.close_all(), timeout=8)
+            except BaseException as e:  # noqa: BLE001 - best effort, never block teardown
+                if isinstance(e, asyncio.CancelledError):
+                    cleanup_error = cleanup_error or e
+                logger.debug('scrapely.unblock flush at shutdown failed: %s', e)
             # HTTP_STATS (run totals of every scrapely.http client) is written once, here,
             # while storage is still open.
             try:
